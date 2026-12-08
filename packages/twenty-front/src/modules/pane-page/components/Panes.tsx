@@ -1,19 +1,22 @@
-import { createPath, Navigate, useLocation, useParams } from 'react-router-dom';
+import { createPath, matchPath, Navigate, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { Pane } from '@/pane-page/components/Pane';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 
 export const Panes = () => {
   const location = useLocation();
-  const { '*': secondPanePathname } = useParams();
   const canDisplaySplitView = useCanDisplaySplitView();
 
   const paneLocations = parseSplitViewPaneLocationsFromPath(location);
+  const isSplitViewPath = Object.values(SPLIT_VIEW_ROUTE_PATHS).some((path) =>
+    isDefined(matchPath(path, location.pathname)),
+  );
 
-  if (isDefined(secondPanePathname) && !isDefined(paneLocations)) {
+  if (isSplitViewPath && !isDefined(paneLocations)) {
     return <Navigate to={AppPath.NotFound} replace />;
   }
 
