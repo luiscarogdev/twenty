@@ -7,7 +7,6 @@ import { LazyRoute } from '@/app/components/LazyRoute';
 import { WorkspaceAppProviders } from '@/app/components/WorkspaceAppProviders';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { createWorkspaceRouteObjects } from '@/app/routing/utils/createWorkspaceRouteObjects';
-import { createMainLayoutRouteObjects } from '@/app/routing/utils/createMainLayoutRouteObjects';
 import { VerifyEmail } from '@/auth/components/VerifyEmail';
 import { AppRouteErrorFallback } from '@/error-handler/components/AppRouteErrorFallback';
 import { MinimalMetadataGate } from '@/metadata-store/components/MinimalMetadataGate';
@@ -123,10 +122,8 @@ const createWorkspaceAppRouter = ({
                   element: <DefaultLayout />,
                   children: [
                     {
+                      path: '*',
                       element: <MainAppLayoutWithSidePanel />,
-                      children: createMainLayoutRouteObjects(
-                        workspaceRouteObjects,
-                      ),
                     },
                   ],
                 },

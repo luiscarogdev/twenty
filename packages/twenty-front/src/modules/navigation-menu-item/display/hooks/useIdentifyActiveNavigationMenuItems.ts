@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
+import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { getFirstPaneRouteParams } from '@/app/routing/split-view/utils/getFirstPaneRouteParams';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
@@ -36,10 +38,11 @@ export const useIdentifyActiveNavigationMenuItems = (): {
     useFilteredObjectMetadataItems();
 
   const location = useLocation();
+  const routeObjects = useWorkspaceRouteObjects();
   const {
     objectNamePlural: currentObjectNamePlural,
     objectNameSingular: currentObjectNameSingular,
-  } = useParams();
+  } = getFirstPaneRouteParams({ routeObjects, location });
 
   const currentPath = location.pathname;
   const currentSearch = location.search;
