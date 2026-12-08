@@ -1,4 +1,4 @@
-import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
+import { parseSplitViewPageFromPanePathname } from '@/app/routing/split-view/utils/parseSplitViewPageFromPanePathname';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type View } from '@/views/types/View';
 import { computeObjectViewTargetIds } from '@/views/utils/computeObjectViewTargetIds';
@@ -31,7 +31,7 @@ export const getRouteContextStoreValues = ({
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
   isViewsMetadataUpToDate: boolean;
 }) => {
-  const recordPage = parseSplitViewPagesFromWorkspacePathname(pathname)?.first;
+  const recordPage = parseSplitViewPageFromPanePathname(pathname);
   const isCoreWorkflowIndexPage = isMatchingPathname(
     pathname,
     AppPath.WorkflowIndexPage,
