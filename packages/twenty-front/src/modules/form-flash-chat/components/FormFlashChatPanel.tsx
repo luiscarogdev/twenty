@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FormFlashChatComposer } from '@/form-flash-chat/components/FormFlashChatComposer';
@@ -39,7 +39,7 @@ export const FormFlashChatPanel = ({
   const shouldShowReply =
     isDefined(reply) &&
     (isNonEmptyString(reply.text) ||
-      reply.fieldUpdates.length > 0 ||
+      isNonEmptyArray(reply.fieldUpdates) ||
       isDefined(reply.error) ||
       reply.isStopped);
 

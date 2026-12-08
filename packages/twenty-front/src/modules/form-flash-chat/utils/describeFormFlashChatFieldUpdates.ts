@@ -1,4 +1,5 @@
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type FormFlashChatFieldUpdateOutcome } from '@/form-flash-chat/types/FormFlashChatFieldUpdateOutcome';
 
@@ -13,8 +14,8 @@ const describeFieldUpdate = ({
 export const describeFormFlashChatFieldUpdates = (
   fieldUpdates: Pick<FormFlashChatFieldUpdateOutcome, 'fieldName' | 'status'>[],
 ): string =>
-  fieldUpdates.length === 0
-    ? ''
-    : doNotTranslate(
+  isNonEmptyArray(fieldUpdates)
+    ? doNotTranslate(
         `[Form updates: ${fieldUpdates.map(describeFieldUpdate).join('; ')}]`,
-      );
+      )
+    : '';
