@@ -22,6 +22,9 @@ import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useRes
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
+import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
@@ -29,7 +32,7 @@ import { AppBasePath, AppPath, SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
 import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
-import { isMatchingLocation } from '~/utils/isMatchingLocation';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 // TODO: break down into smaller functions and / or hooks
 export const PageChangeEffect = () => {
@@ -37,6 +40,8 @@ export const PageChangeEffect = () => {
   const navigate = useNavigate();
 
   const [previousLocation, setPreviousLocation] = useState('');
+  const [previousFocusedPanePathname, setPreviousFocusedPanePathname] =
+    useState('');
 
   const location = useLocation();
   const workspaceRouteObjects = useWorkspaceRouteObjects();
@@ -181,14 +186,25 @@ export const PageChangeEffect = () => {
       return;
     }
 
+    const focusedPanePathname = getPaneLocation({
+      location,
+      panePosition: store.get(focusedPanePositionState.atom),
+    }).pathname;
+
+    if (focusedPanePathname === previousFocusedPanePathname) {
+      return;
+    }
+
+    setPreviousFocusedPanePathname(focusedPanePathname);
+
     switch (true) {
-      case isMatchingLocation(location, AppPath.RecordIndexPage) ||
-        isMatchingLocation(location, AppPath.WorkflowIndexPage) ||
-        isMatchingLocation(location, AppPath.AgentIndexPage): {
+      case isMatchingPathname(focusedPanePathname, AppPath.RecordIndexPage) ||
+        isMatchingPathname(focusedPanePathname, AppPath.WorkflowIndexPage) ||
+        isMatchingPathname(focusedPanePathname, AppPath.AgentIndexPage): {
         resetFocusStackToRecordIndex();
         break;
       }
-      case isMatchingLocation(location, AppPath.RecordShowPage): {
+      case isMatchingPathname(focusedPanePathname, AppPath.RecordShowPage): {
         const isSidePanelOpen = store.get(isSidePanelOpenedState.atom);
 
         if (!isSidePanelOpen) {
@@ -206,29 +222,12 @@ export const PageChangeEffect = () => {
             },
           });
         }
-
-        const newRecordTitleCellToOpen = store.get(
-          newRecordTitleCellToOpenState.atom,
-        );
-
-        if (isDefined(newRecordTitleCellToOpen)) {
-          const objectRecordIdFromPath = matchPath(
-            AppPath.RecordShowPage,
-            location.pathname,
-          )?.params.objectRecordId;
-
-          if (newRecordTitleCellToOpen.recordId === objectRecordIdFromPath) {
-            openNewRecordTitleCell(newRecordTitleCellToOpen);
-          }
-
-          store.set(newRecordTitleCellToOpenState.atom, null);
-        }
         break;
       }
-      case isMatchingLocation(location, AppPath.AiChatInbox): {
+      case isMatchingPathname(focusedPanePathname, AppPath.AiChatInbox): {
         const isEnteringInbox = !matchPath(
           AppPath.AiChatInbox,
-          previousLocation,
+          previousFocusedPanePathname,
         );
 
         if (!isEnteringInbox) {
@@ -253,7 +252,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.PageLayoutPage): {
+      case isMatchingPathname(focusedPanePathname, AppPath.PageLayoutPage): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.PageLayoutPage,
@@ -269,7 +268,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.SignInUp): {
+      case isMatchingPathname(focusedPanePathname, AppPath.SignInUp): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.SignInUp,
@@ -285,7 +284,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.Invite): {
+      case isMatchingPathname(focusedPanePathname, AppPath.Invite): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.InviteTeam,
@@ -301,7 +300,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.CreateProfile): {
+      case isMatchingPathname(focusedPanePathname, AppPath.CreateProfile): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.CreateProfile,
@@ -317,7 +316,10 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.WorkspaceActivation): {
+      case isMatchingPathname(
+        focusedPanePathname,
+        AppPath.WorkspaceActivation,
+      ): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.WorkspaceActivation,
@@ -333,7 +335,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.SyncEmails): {
+      case isMatchingPathname(focusedPanePathname, AppPath.SyncEmails): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.SyncEmail,
@@ -349,7 +351,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.InviteTeam): {
+      case isMatchingPathname(focusedPanePathname, AppPath.InviteTeam): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.InviteTeam,
@@ -365,7 +367,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case isMatchingLocation(location, AppPath.PlanRequired): {
+      case isMatchingPathname(focusedPanePathname, AppPath.PlanRequired): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.PlanRequired,
@@ -381,7 +383,7 @@ export const PageChangeEffect = () => {
         });
         break;
       }
-      case location.pathname.startsWith(AppBasePath.Settings): {
+      case focusedPanePathname.startsWith(AppBasePath.Settings): {
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.Settings,
@@ -401,12 +403,35 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
+    previousFocusedPanePathname,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
-    openNewRecordTitleCell,
     refreshShownInboxThreadList,
     store,
   ]);
+
+  useEffect(() => {
+    if (location.pathname === previousLocation) {
+      return;
+    }
+
+    const newRecordTitleCellToOpen = store.get(
+      newRecordTitleCellToOpenState.atom,
+    );
+    const shownRecordIds = Object.values(
+      getPaneRecordShowRecordIds(location.pathname),
+    ).filter(isDefined);
+
+    if (!isDefined(newRecordTitleCellToOpen) || shownRecordIds.length === 0) {
+      return;
+    }
+
+    if (shownRecordIds.includes(newRecordTitleCellToOpen.recordId)) {
+      openNewRecordTitleCell(newRecordTitleCellToOpen);
+    }
+
+    store.set(newRecordTitleCellToOpenState.atom, null);
+  }, [location, previousLocation, openNewRecordTitleCell, store]);
 
   return <></>;
 };
