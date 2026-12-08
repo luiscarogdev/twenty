@@ -4,7 +4,28 @@ import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
+
+const getRecordIndexObjectNamePlural = ({
+  routeObjects,
+  panePathname,
+}: {
+  routeObjects: WorkspaceRouteObject[];
+  panePathname: string | null | undefined;
+}) => {
+  if (!isDefined(panePathname)) {
+    return null;
+  }
+
+  const routeMatch = matchRoutes(routeObjects, panePathname)?.at(-1);
+  const objectNamePlural = routeMatch?.params.objectNamePlural;
+
+  return routeMatch?.route.path === AppPath.RecordIndexPage &&
+    isNonEmptyString(objectNamePlural)
+    ? objectNamePlural
+    : null;
+};
 
 export const getPaneRecordIndexObjectNamePlurals = ({
   routeObjects,
@@ -12,17 +33,17 @@ export const getPaneRecordIndexObjectNamePlurals = ({
 }: {
   routeObjects: WorkspaceRouteObject[];
   pathname: string;
-}): string[] =>
-  Object.values(getPanePathnames(pathname)).flatMap((panePathname) => {
-    if (!isDefined(panePathname)) {
-      return [];
-    }
+}): Record<PanePosition, string | null> => {
+  const panePathnames = getPanePathnames(pathname);
 
-    const routeMatch = matchRoutes(routeObjects, panePathname)?.at(-1);
-    const objectNamePlural = routeMatch?.params.objectNamePlural;
-
-    return routeMatch?.route.path === AppPath.RecordIndexPage &&
-      isNonEmptyString(objectNamePlural)
-      ? [objectNamePlural]
-      : [];
-  });
+  return {
+    first: getRecordIndexObjectNamePlural({
+      routeObjects,
+      panePathname: panePathnames.first,
+    }),
+    second: getRecordIndexObjectNamePlural({
+      routeObjects,
+      panePathname: panePathnames.second,
+    }),
+  };
+};

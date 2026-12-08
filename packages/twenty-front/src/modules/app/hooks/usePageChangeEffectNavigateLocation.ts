@@ -62,17 +62,19 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   const routeObjects = useWorkspaceRouteObjects();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const isSomePaneOnRecordIndexPageOfUnknownObject =
+  const isSomePaneOnRecordIndexPageOfUnknownObject = Object.values(
     getPaneRecordIndexObjectNamePlurals({
       routeObjects,
       pathname: location.pathname,
-    }).some(
-      (objectNamePlural) =>
-        !objectMetadataItems?.some(
-          (objectMetadataItem) =>
-            objectMetadataItem.namePlural === objectNamePlural,
-        ),
-    );
+    }),
+  ).some(
+    (objectNamePlural) =>
+      isDefined(objectNamePlural) &&
+      !objectMetadataItems?.some(
+        (objectMetadataItem) =>
+          objectMetadataItem.namePlural === objectNamePlural,
+      ),
+  );
   const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
 
   const pageLayoutId = matchPath(AppPath.PageLayoutPage, location.pathname)

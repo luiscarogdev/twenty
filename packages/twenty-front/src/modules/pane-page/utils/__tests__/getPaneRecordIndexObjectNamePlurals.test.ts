@@ -10,19 +10,19 @@ const routeObjects = [
 ];
 
 describe('getPaneRecordIndexObjectNamePlurals', () => {
-  it('returns the object of every pane that shows a record index page', () => {
+  it('returns the object of each pane that shows a record index page', () => {
     expect(
       getPaneRecordIndexObjectNamePlurals({
         routeObjects,
         pathname: '/objects/companies/split/objects/people',
       }),
-    ).toEqual(['companies', 'people']);
+    ).toEqual({ first: 'companies', second: 'people' });
     expect(
       getPaneRecordIndexObjectNamePlurals({
         routeObjects,
         pathname: '/object/company/1/split/objects/people',
       }),
-    ).toEqual(['people']);
+    ).toEqual({ first: null, second: 'people' });
   });
 
   it('ignores routes that are not the record index route', () => {
@@ -31,12 +31,12 @@ describe('getPaneRecordIndexObjectNamePlurals', () => {
         routeObjects,
         pathname: '/objects/workflows',
       }),
-    ).toEqual([]);
+    ).toEqual({ first: null, second: null });
     expect(
       getPaneRecordIndexObjectNamePlurals({
         routeObjects,
         pathname: '/settings/objects/companies',
       }),
-    ).toEqual([]);
+    ).toEqual({ first: null, second: null });
   });
 });
