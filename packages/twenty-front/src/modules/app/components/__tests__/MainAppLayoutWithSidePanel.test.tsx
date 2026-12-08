@@ -141,7 +141,7 @@ const renderMainSurfaceInDataRouter = (initialEntry: string) => {
   render(
     <JotaiProvider store={createStore()}>
       <AppNavigatorProvider router={router}>
-        <PanePageHistoryEffect router={router} />
+        <PanePageHistoryEffect router={router} routeObjects={routeObjects} />
         <RouterProvider useTransitions={false} router={router} />
       </AppNavigatorProvider>
     </JotaiProvider>,

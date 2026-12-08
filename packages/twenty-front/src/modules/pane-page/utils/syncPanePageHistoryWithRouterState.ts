@@ -1,8 +1,8 @@
 import { type useStore } from 'jotai';
-import { type RouterState } from 'react-router-dom';
+import { matchRoutes, type RouterState } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getSplitViewPanePageRouteParams } from '@/app/routing/split-view/utils/getSplitViewPanePageRouteParams';
+import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
@@ -15,10 +15,12 @@ import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
-  routerState: { location, historyAction, matches },
+  routeObjects,
+  routerState: { location, historyAction },
 }: {
   store: ReturnType<typeof useStore>;
-  routerState: Pick<RouterState, 'location' | 'historyAction' | 'matches'>;
+  routeObjects: WorkspaceRouteObject[];
+  routerState: Pick<RouterState, 'location' | 'historyAction'>;
 }) => {
   const panePageHistory = store.get(panePageHistoryState.atom);
   const currentPanePageHistoryEntry =
@@ -71,20 +73,21 @@ export const syncPanePageHistoryWithRouterState = ({
       store,
       contextStoreInstanceId: nextPanePageIds.first,
       location: firstPaneLocation,
-      routeParams: getSplitViewPanePageRouteParams(firstPaneLocation),
+      routeParams: matchRoutes(routeObjects, firstPaneLocation)?.at(-1)?.params,
     });
     setRouteContextStoreValues({
       store,
       contextStoreInstanceId: nextPanePageIds.second,
       location: secondPaneLocation,
-      routeParams: getSplitViewPanePageRouteParams(secondPaneLocation),
+      routeParams: matchRoutes(routeObjects, secondPaneLocation)?.at(-1)
+        ?.params,
     });
   } else {
     setRouteContextStoreValues({
       store,
       contextStoreInstanceId: nextPanePageIds.first,
       location,
-      routeParams: matches.at(-1)?.params,
+      routeParams: matchRoutes(routeObjects, location)?.at(-1)?.params,
     });
     store.set(focusedPanePositionState.atom, 'first');
   }

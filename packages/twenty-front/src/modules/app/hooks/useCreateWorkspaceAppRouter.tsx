@@ -104,7 +104,7 @@ const createWorkspaceAppRouter = ({
     isAdminPageEnabled,
   });
 
-  return createBrowserRouter([
+  const router = createBrowserRouter([
     {
       element: (
         <WorkspaceRouteObjectsProvider routeObjects={workspaceRouteObjects} />
@@ -252,6 +252,8 @@ const createWorkspaceAppRouter = ({
       ],
     },
   ]);
+
+  return { router, workspaceRouteObjects };
 };
 
 export const useCreateWorkspaceAppRouter = ({

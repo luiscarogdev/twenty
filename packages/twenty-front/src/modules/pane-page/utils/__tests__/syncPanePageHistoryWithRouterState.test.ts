@@ -1,5 +1,6 @@
 import { createStore } from 'jotai';
 import { type Location, NavigationType, parsePath } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
 
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
@@ -10,6 +11,11 @@ import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePa
 jest.mock('@/context-store/utils/setRouteContextStoreValues', () => ({
   setRouteContextStoreValues: jest.fn(),
 }));
+
+const routeObjects = [
+  { path: AppPath.RecordIndexPage },
+  { path: AppPath.RecordShowPage },
+];
 
 const SPLIT_VIEW_PATH =
   '/objects/people/split/object/person/1?viewId=view-1&split.query.tab=notes';
@@ -32,7 +38,8 @@ const syncWithPath = ({
 
   syncPanePageHistoryWithRouterState({
     store,
-    routerState: { location, historyAction: NavigationType.Push, matches: [] },
+    routeObjects,
+    routerState: { location, historyAction: NavigationType.Push },
   });
 };
 
@@ -103,6 +110,11 @@ describe('syncPanePageHistoryWithRouterState', () => {
 
     syncWithPath({ store, path: '/objects/people' });
 
+    expect(setRouteContextStoreValues).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        routeParams: { objectNamePlural: 'people' },
+      }),
+    );
     expect(store.get(focusedPanePositionState.atom)).toBe('first');
     expect(
       getContextStoreEntryId({ store, contextStoreInstanceId: 'second' }),
