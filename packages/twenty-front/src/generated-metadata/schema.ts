@@ -3277,6 +3277,38 @@ export type Impersonate = {
   workspace: WorkspaceUrlsAndId;
 };
 
+export enum InboxAttentionLevel {
+  GRAY = 'GRAY',
+  NONE = 'NONE',
+  RED = 'RED'
+}
+
+export type InboxAttentionPreferences = {
+  __typename?: 'InboxAttentionPreferences';
+  member: Array<InboxPreference>;
+};
+
+export type InboxPreference = {
+  __typename?: 'InboxPreference';
+  badge?: Maybe<InboxAttentionLevel>;
+  key: InboxPreferenceKey;
+  push?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type InboxPreferenceInput = {
+  badge?: InputMaybe<InboxAttentionLevel>;
+  key: InboxPreferenceKey;
+  push?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export enum InboxPreferenceKey {
+  ASSIGNED = 'ASSIGNED',
+  ASSIGNED_INPUT = 'ASSIGNED_INPUT',
+  DIRECT_MESSAGE = 'DIRECT_MESSAGE',
+  FOLLOWED = 'FOLLOWED',
+  MENTION = 'MENTION'
+}
+
 export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];
   recordId: Scalars['UUID']['input'];
@@ -4139,6 +4171,7 @@ export type Mutation = {
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
   setEnterpriseKey: EnterpriseLicenseInfoDto;
+  setInboxAttentionPreferences: UserWorkspace;
   setMetadataShare: MetadataSharingDto;
   setRecordPrivate: RecordSharingDto;
   setRecordShare: RecordSharingDto;
@@ -5301,6 +5334,11 @@ export type MutationSetBillingPartnerCodeArgs = {
 
 export type MutationSetEnterpriseKeyArgs = {
   enterpriseKey: Scalars['String']['input'];
+};
+
+
+export type MutationSetInboxAttentionPreferencesArgs = {
+  input: SetInboxAttentionPreferencesInput;
 };
 
 
@@ -7804,6 +7842,10 @@ export type SetAppKeyValueInput = {
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type SetInboxAttentionPreferencesInput = {
+  preferences: Array<InboxPreferenceInput>;
+};
+
 export type SettingsMenuItem = {
   __typename?: 'SettingsMenuItem';
   applicationId: Scalars['UUID']['output'];
@@ -9169,6 +9211,7 @@ export type UserWorkspace = {
   createdAt: Scalars['DateTime']['output'];
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['UUID']['output'];
+  inboxAttentionPreferences: InboxAttentionPreferences;
   inboxNotificationLevel?: Maybe<Scalars['String']['output']>;
   isImpersonating?: Maybe<Scalars['Boolean']['output']>;
   isInboxNotificationPreviewEnabled?: Maybe<Scalars['Boolean']['output']>;
