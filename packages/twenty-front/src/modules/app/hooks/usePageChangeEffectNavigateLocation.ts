@@ -1,6 +1,4 @@
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { getFirstPaneRouteParams } from '@/app/routing/split-view/utils/getFirstPaneRouteParams';
-import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -13,6 +11,7 @@ import { useShouldOpenGettingStarted } from '@/getting-started/hooks/useShouldOp
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { getPaneRecordIndexObjectNamePlurals } from '@/pane-page/utils/getPaneRecordIndexObjectNamePlurals';
 import { useOnboardingStatus } from '@/onboarding/hooks/useOnboardingStatus';
 import { isOnboardingCheckoutPendingState } from '@/onboarding/states/isOnboardingCheckoutPendingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -62,15 +61,18 @@ export const usePageChangeEffectNavigateLocation = () => {
     appPaths.some((appPath) => isMatchingLocation(location, appPath));
 
   const routeObjects = useWorkspaceRouteObjects();
-  const objectNamePlural =
-    getFirstPaneRouteParams({ routeObjects, location }).objectNamePlural ?? '';
-  const isOnRecordIndexPage =
-    parseSplitViewPagesFromWorkspacePathname(location.pathname)?.first.type ===
-    'list';
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const objectMetadataItem = objectMetadataItems?.find(
-    (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
-  );
+  const isSomePaneOnRecordIndexPageOfUnknownObject =
+    getPaneRecordIndexObjectNamePlurals({
+      routeObjects,
+      pathname: location.pathname,
+    }).some(
+      (objectNamePlural) =>
+        !objectMetadataItems?.some(
+          (objectMetadataItem) =>
+            objectMetadataItem.namePlural === objectNamePlural,
+        ),
+    );
   const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
 
   const pageLayoutId = matchPath(AppPath.PageLayoutPage, location.pathname)
@@ -213,12 +215,7 @@ export const usePageChangeEffectNavigateLocation = () => {
     return getSettingsPath(SettingsPath.LegalDpa);
   }
 
-  if (
-    isMinimalMetadataReady &&
-    isOnRecordIndexPage &&
-    isNonEmptyString(objectNamePlural) &&
-    !isDefined(objectMetadataItem)
-  ) {
+  if (isMinimalMetadataReady && isSomePaneOnRecordIndexPageOfUnknownObject) {
     return AppPath.NotFound;
   }
 
