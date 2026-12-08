@@ -3291,6 +3291,7 @@ export interface PieChartConfiguration {
 }
 
 export interface PieChartData {
+    centerMetricRawValue?: Scalars['String']
     data: PieChartDataItem[]
     formattedToRawLookup: Scalars['JSON']
     hasTooManyGroups: Scalars['Boolean']
@@ -4454,6 +4455,7 @@ export interface ViewConfiguration {
 export interface ViewField {
     aggregateOperation?: AggregateOperations
     applicationId: Scalars['UUID']
+    conditionalAvailability?: Scalars['JSON']
     createdAt: Scalars['DateTime']
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
@@ -5843,7 +5845,7 @@ export interface BarChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface BarChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface BarChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface BarChartSeriesGenqlSelection{
     key?: boolean | number
@@ -6482,7 +6484,7 @@ export interface CreateValidationRuleInput {description?: (Scalars['String'] | n
 
 export interface CreateViewFieldGroupInput {id?: (Scalars['UUID'] | null),isCollapsedByDefault?: (Scalars['Boolean'] | null),isVisible?: (Scalars['Boolean'] | null),name: Scalars['String'],position?: (Scalars['Float'] | null),viewId: Scalars['UUID']}
 
-export interface CreateViewFieldInput {aggregateOperation?: (AggregateOperations | null),fieldMetadataId: Scalars['UUID'],id?: (Scalars['UUID'] | null),isCanonical?: (Scalars['Boolean'] | null),isVisible?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),relationScope?: (ViewFieldRelationScopeInput | null),relationTargetFieldMetadataId?: (Scalars['UUID'] | null),size?: (Scalars['Float'] | null),viewFieldGroupId?: (Scalars['UUID'] | null),viewId: Scalars['UUID']}
+export interface CreateViewFieldInput {aggregateOperation?: (AggregateOperations | null),conditionalAvailability?: (Scalars['JSON'] | null),fieldMetadataId: Scalars['UUID'],id?: (Scalars['UUID'] | null),isCanonical?: (Scalars['Boolean'] | null),isVisible?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),relationScope?: (ViewFieldRelationScopeInput | null),relationTargetFieldMetadataId?: (Scalars['UUID'] | null),size?: (Scalars['Float'] | null),viewFieldGroupId?: (Scalars['UUID'] | null),viewId: Scalars['UUID']}
 
 export interface CreateViewFilterGroupInput {id?: (Scalars['UUID'] | null),logicalOperator?: (ViewFilterGroupLogicalOperator | null),parentViewFilterGroupId?: (Scalars['UUID'] | null),positionInViewFilterGroup?: (Scalars['Float'] | null),viewId: Scalars['UUID']}
 
@@ -7321,7 +7323,7 @@ export interface LineChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface LineChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface LineChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface LineChartDataPointGenqlSelection{
     x?: boolean | number
@@ -8257,6 +8259,8 @@ export interface OnboardingStepSuccessGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface PageFilterValueInput {operand: ViewFilterOperand,pageLayoutFilterId: Scalars['UUID'],value: Scalars['String']}
+
 export interface PageInfoGenqlSelection{
     /** The cursor of the last returned record. */
     endCursor?: boolean | number
@@ -8447,6 +8451,7 @@ export interface PieChartConfigurationGenqlSelection{
 }
 
 export interface PieChartDataGenqlSelection{
+    centerMetricRawValue?: boolean | number
     data?: PieChartDataItemGenqlSelection
     formattedToRawLookup?: boolean | number
     hasTooManyGroups?: boolean | number
@@ -8457,7 +8462,7 @@ export interface PieChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface PieChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface PieChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface PieChartDataItemGenqlSelection{
     key?: boolean | number
@@ -9585,7 +9590,7 @@ id: Scalars['UUID'],
 /** The view field to update */
 update: UpdateViewFieldInputUpdates}
 
-export interface UpdateViewFieldInputUpdates {aggregateOperation?: (AggregateOperations | null),isVisible?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),relationScope?: (ViewFieldRelationScopeInput | null),relationTargetFieldMetadataId?: (Scalars['UUID'] | null),size?: (Scalars['Float'] | null),viewFieldGroupId?: (Scalars['UUID'] | null)}
+export interface UpdateViewFieldInputUpdates {aggregateOperation?: (AggregateOperations | null),conditionalAvailability?: (Scalars['JSON'] | null),isVisible?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),relationScope?: (ViewFieldRelationScopeInput | null),relationTargetFieldMetadataId?: (Scalars['UUID'] | null),size?: (Scalars['Float'] | null),viewFieldGroupId?: (Scalars['UUID'] | null)}
 
 export interface UpdateViewFilterGroupInput {id?: (Scalars['UUID'] | null),logicalOperator?: (ViewFilterGroupLogicalOperator | null),parentViewFilterGroupId?: (Scalars['UUID'] | null),positionInViewFilterGroup?: (Scalars['Float'] | null),viewId?: (Scalars['UUID'] | null)}
 
@@ -9635,7 +9640,7 @@ export interface UpdateWorkspaceMemberSettingsInput {update: Scalars['JSON'],wor
 
 export interface UpsertFieldPermissionsInput {fieldPermissions: FieldPermissionInput[],roleId: Scalars['UUID']}
 
-export interface UpsertFieldsWidgetFieldInput {
+export interface UpsertFieldsWidgetFieldInput {conditionalAvailability?: (Scalars['JSON'] | null),
 /** The id of the field metadata. Used to create a new view field when viewFieldId is not provided. */
 fieldMetadataId?: (Scalars['UUID'] | null),isVisible: Scalars['Boolean'],position: Scalars['Float'],
 /** The id of the view field. Required if fieldMetadataId is not provided. */
@@ -10010,6 +10015,7 @@ export interface ViewConfigurationGenqlSelection{
 export interface ViewFieldGenqlSelection{
     aggregateOperation?: boolean | number
     applicationId?: boolean | number
+    conditionalAvailability?: boolean | number
     createdAt?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
