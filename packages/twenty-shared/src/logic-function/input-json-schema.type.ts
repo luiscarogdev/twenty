@@ -24,4 +24,5 @@ export type InputJsonSchema = {
   multiline?: boolean;
   label?: string;
   objectUniversalIdentifier?: string;
+  optionsLogicFunctionUniversalIdentifier?: string;
 };

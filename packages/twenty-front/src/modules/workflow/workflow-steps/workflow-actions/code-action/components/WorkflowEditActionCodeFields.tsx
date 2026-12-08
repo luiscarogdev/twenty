@@ -30,6 +30,7 @@ type WorkflowEditActionCodeFieldsProps = {
   fullWidth?: boolean;
   inputSchema?: InputSchema;
   applicationId?: string;
+  stepInput?: FunctionInput;
 };
 
 export const WorkflowEditActionCodeFields = ({
@@ -41,6 +42,7 @@ export const WorkflowEditActionCodeFields = ({
   fullWidth,
   inputSchema,
   applicationId,
+  stepInput = functionInput,
 }: WorkflowEditActionCodeFieldsProps) => {
   return (
     <StyledContainer fullWidth={fullWidth}>
@@ -76,6 +78,7 @@ export const WorkflowEditActionCodeFields = ({
                   fullWidth={fullWidth}
                   inputSchema={inputSchema}
                   applicationId={applicationId}
+                  stepInput={stepInput}
                 />
               </FormNestedFieldInputContainer>
             </div>
@@ -92,6 +95,7 @@ export const WorkflowEditActionCodeFields = ({
             readonly={readonly}
             onChange={(value) => onInputChange?.(value, currentPath)}
             VariablePicker={VariablePicker}
+            stepInput={stepInput}
           />
         );
       })}
